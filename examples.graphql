@@ -1,0 +1,188 @@
+# Apollo GraphQL Server Example Queries and Mutations
+# Copy and paste these into GraphQL Playground or Apollo Studio
+
+# ===========================================
+# AUTHENTICATION MUTATIONS
+# ===========================================
+
+# Register a new user
+mutation RegisterUser {
+  register(input: {
+    email: "newuser@example.com"
+    password: "password123"
+    name: "New User"
+  }) {
+    id
+    email
+    name
+    role
+    createdAt
+  }
+}
+
+# Login with existing user
+mutation LoginUser {
+  login(input: {
+    email: "user@example.com"
+    password: "user123"
+  }) {
+    token
+    expiresIn
+    user {
+      id
+      email
+      name
+      role
+      createdAt
+    }
+  }
+}
+
+# Login as admin
+mutation LoginAdmin {
+  login(input: {
+    email: "admin@example.com"
+    password: "admin123"
+  }) {
+    token
+    expiresIn
+    user {
+      id
+      email
+      name
+      role
+      createdAt
+    }
+  }
+}
+
+# ===========================================
+# AUTHENTICATED QUERIES
+# ===========================================
+
+# Get current user profile (requires authentication)
+# Add Authorization: Bearer <token> header
+query GetMyProfile {
+  me {
+    id
+    email
+    name
+    role
+    createdAt
+  }
+}
+
+# Get all users (admin only)
+# Add Authorization: Bearer <admin-token> header
+query GetAllUsers {
+  users {
+    id
+    email
+    name
+    role
+    createdAt
+  }
+}
+
+# ===========================================
+# FEDERATION QUERIES
+# ===========================================
+
+# Resolve user by ID (Federation reference resolver)
+query ResolveUserReference {
+  _entities(representations: [
+    { __typename: "User", id: "1" }
+  ]) {
+    ... on User {
+      id
+      email
+      name
+      role
+      createdAt
+    }
+  }
+}
+
+# ===========================================
+# DEFAULT USERS FOR TESTING
+# ===========================================
+
+# Admin User:
+# Email: admin@example.com
+# Password: admin123
+# Role: ADMIN
+
+# Regular User:
+# Email: user@example.com  
+# Password: user123
+# Role: USER
+
+# John Doe:
+# Email: john@example.com
+# Password: john123
+# Role: USER
+
+# ===========================================
+# EXAMPLE AUTHENTICATION FLOW
+# ===========================================
+
+# 1. Login to get a token:
+mutation Login {
+  login(input: {
+    email: "user@example.com"
+    password: "user123"
+  }) {
+    token
+    user {
+      name
+      role
+    }
+  }
+}
+
+# 2. Use the returned token in Authorization header for subsequent requests:
+# Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+# 3. Query authenticated endpoints:
+query MyProfile {
+  me {
+    id
+    name
+    email
+    role
+  }
+}
+
+# ===========================================
+# ERROR EXAMPLES
+# ===========================================
+
+# Invalid credentials
+mutation InvalidLogin {
+  login(input: {
+    email: "wrong@example.com"
+    password: "wrongpassword"
+  }) {
+    token
+  }
+}
+
+# Duplicate email registration
+mutation DuplicateRegistration {
+  register(input: {
+    email: "admin@example.com"  # This email already exists
+    password: "password123"
+    name: "Duplicate User"
+  }) {
+    id
+  }
+}
+
+# Accessing admin endpoint without proper role
+# (Use regular user token)
+query UnauthorizedUsersQuery {
+  users {
+    id
+    email
+  }
+}
